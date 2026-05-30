@@ -8,18 +8,17 @@ import java.sql.DriverManager;
 public class DBConnection {
     public static Connection connect() {
         try {
-            Dotenv dotenv = Dotenv.load();
+            Dotenv dotenv = Dotenv.configure()
+                    .filename(".env")
+                    .ignoreIfMalformed()
+                    .load();
 
-            String url = dotenv.get("DB_URL");
-            String user = dotenv.get("DB_USER");
-            String password = dotenv.get("DB_PASSWORD");
+            String url = dotenv.get("DB_URL").trim();
+            String user = dotenv.get("DB_USER").trim();
+            String password = dotenv.get("DB_PASSWORD").trim();
 
             Class.forName("org.postgresql.Driver");
-            return DriverManager.getConnection(
-                    "jdbc:postgresql://localhost:5432/studentdb",
-                    "postgres",
-                    "your_password"
-            );
+            return DriverManager.getConnection(url, user, password);
         } catch (Exception e) {
             System.err.println("Database Connection Failed! Check driver registration or password.");
             e.printStackTrace();
